@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="hat">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RichSocial | Konekte & Fè Kòb</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1196345538725690" crossorigin="anonymous"></script>
+
+    <style>
+        :root { --main-blue: #1877F2; --soft-bg: #f0f2f5; --gold: #FFD700; }
+        body { background: var(--soft-bg); font-family: 'Segoe UI', sans-serif; padding-bottom: 80px; }
+        .navbar { background: var(--main-blue) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .tab-content { display: none; margin-top: 70px; }
+        .active-tab { display: block !important; }
+        .post-card { border-radius: 15px; border: none; background: white; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 15px; }
+        .chat-box { height: 400px; overflow-y: auto; background: #fff; padding: 15px; display: flex; flex-direction: column; }
+        .msg { max-width: 75%; padding: 10px 15px; border-radius: 20px; margin-bottom: 8px; font-size: 14px; }
+        .msg-me { align-self: flex-end; background: var(--main-blue); color: white; border-bottom-right-radius: 2px; }
+        .msg-them { align-self: flex-start; background: #e4e6eb; color: black; border-bottom-left-radius: 2px; }
+        #splash { position: fixed; top:0; left:0; width:100%; height:100%; background: var(--main-blue); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center; color:white; }
+        .badge-notif { position: absolute; top: 5px; right: 5px; background: red; color: white; font-size: 10px; border-radius: 50%; padding: 2px 6px; }
+        .coin-balance { font-size: 24px; font-weight: bold; color: #d35400; }
+    </style>
+</head>
+<body>
+
+<div id="splash">
+    <h1 class="fw-bold">RichSocial</h1>
+    <p>Konekte & Fè Kòb</p>
+    <div class="spinner-border text-light mt-3"></div>
+</div>
+
+<nav class="navbar navbar-dark fixed-top d-none" id="main-nav">
+    <div class="container d-flex justify-content-around">
+        <button onclick="changeTab('feed')" class="btn text-white">🏠</button>
+        <button onclick="changeTab('search')" class="btn text-white">🔍</button>
+        <button onclick="changeTab('messages')" class="btn text-white position-relative">💬 <span id="msg-alert" class="badge-notif d-none">!</span></button>
+        <button onclick="changeTab('withdraw')" class="btn text-white">💰</button>
+        <button onclick="changeTab('profile')" class="btn text-white">👤</button>
+    </div>
+</nav>
+
+<div class="container">
+    <div id="auth-section" class="row justify-content-center mt-5">
+        <div class="col-md-5 card p-4 shadow text-center border-0" style="border-radius: 20px;">
+            <h2 class="fw-bold text-primary">RichSocial</h2>
+            <input type="email" id="email" class="form-control mb-2" placeholder="Email">
+            <input type="password" id="pass" class="form-control mb-3" placeholder="Modpas (6 karaktè)">
+            <button onclick="authAction()" class="btn btn-primary w-100 fw-bold rounded-pill">ANTRE</button>
+        </div>
+    </div>
+
+    <div id="feed" class="tab-content">
+        <div class="col-md-6 mx-auto">
+            <div class="text-center my-2">
+                <ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" 
+                     data-ad-client="ca-pub-1196345538725690" 
+                     data-ad-slot="RANPLASE_AK_AD_UNIT_ID"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            </div>
+            <div class="card p-3 mb-3 post-card">
+                <div class="d-flex"><input type="text" id="post-text" class="form-control rounded-pill border-0 bg-light" placeholder="Ekri yon bagay..."><button onclick="createPost()" class="btn btn-primary rounded-circle ms-2">✈️</button></div>
+            </div>
+            <div id="display-posts"></div>
+        </div>
+    </div>
+
+    <div id="withdraw" class="tab-content text-center">
+        <div class="col-md-6 mx-auto card p-4 shadow-sm border-0" style="border-radius: 20px;">
+            <h4 class="fw-bold">Balans ou</h4>
+            <div class="coin-balance mb-3"><span id="coin-val">0</span> R-Coins</div>
+            <hr>
+            <h6>Mande Peman (Min. 500)</h6>
+            <input type="text" id="wd-method" class="form-control mb-2 rounded-pill text-center" placeholder="Metòd (MonCash, Zelle, etc.)">
+            <input type="number" id="wd-amount" class="form-control mb-2 rounded-pill text-center" placeholder="Kantite Coins">
+            <input type="text" id="wd-info" class="form-control mb-3 rounded-pill text-center" placeholder="Nimewo telefòn">
+            <button onclick="requestWithdraw()" class="btn btn-success w-100 rounded-pill">RETIRE</button>
+        </div>
+    </div>
+
+    <div id="privacy" class="tab-content">
+        <div class="col-md-8 mx-auto card p-4 shadow border-0" style="border-radius: 20px;">
+            <h3>Privacy Policy</h3>
+            <p>Nou respekte done ou yo. RichSocial sèvi ak Google AdMob pou reklam ak Firebase pou sekirite mesaj ou yo.</p>
+            <button onclick="changeTab('feed')" class="btn btn-primary btn-sm">Mwen dakò</button>
+        </div>
+    </div>
+
+    <div id="search" class="tab-content"><div class="col-md-6 mx-auto"><input type="text" id="search-input" class="form-control mb-3 rounded-pill" placeholder="Chèche moun..." onkeyup="searchUsers()"><div id="search-results"></div></div></div>
+    <div id="messages" class="tab-content"><div class="col-md-6 mx-auto"><div id="chat-list" class="list-group"></div><div id="chat-window" class="d-none card border-0 shadow"><div class="card-header bg-white fw-bold d-flex justify-content-between"><span id="chat-with-name">Tchat</span><button class="btn btn-sm btn-light" onclick="showChatList()">Fèmen</button></div><div class="chat-box" id="msg-container"></div><div class="p-2 border-top"><div class="input-group"><input type="text" id="msg-input" class="form-control border-0 bg-light rounded-pill" placeholder="Ekri..."><button class="btn btn-primary rounded-circle ms-2" onclick="sendMessage()">➤</button></div></div></div></div></div>
+    <div id="profile" class="tab-content text-center"><div class="col-md-5 mx-auto card p-4 shadow-sm border-0" style="border-radius: 20px;"><h3 id="u-name" class="fw-bold">---</h3><p id="u-coins-display" class="badge bg-warning text-dark">0 R-Coins</p><br><button onclick="changeTab('privacy')" class="btn btn-link btn-sm">Privacy Policy</button><br><button onclick="logout()" class="btn btn-outline-danger btn-sm rounded-pill mt-4 w-100">Soti</button></div></div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getDatabase, ref, push, onValue, update, set, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAj6nkX_8ZWkOTw2RevcnR9nAhP0Oy64Us",
+        authDomain: "richsocial-7975f.firebaseapp.com",
+        projectId: "richsocial-7975f",
+        databaseURL: "https://richsocial-7975f-default-rtdb.firebaseio.com",
+        storageBucket: "richsocial-7975f.firebasestorage.app",
+        messagingSenderId: "309249324474",
+        appId: "1:309249324474:web:1b6a06f7e3d9175ed35983"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    setTimeout(() => { document.getElementById('splash').style.display = 'none'; }, 2000);
+
+    window.changeTab = (id) => {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active-tab'));
+        document.getElementById(id).classList.add('active-tab');
+        if(id === 'feed') loadPosts();
+        if(id === 'profile' || id === 'withdraw') loadProfileData();
+    };
+
+    window.authAction = async () => {
+        const e = email.value, p = pass.value;
+        if(!e || p.length < 6) return Swal.fire('Erè', 'Mete enfòmasyon kòrèk', 'error');
+        try { await signInWithEmailAndPassword(auth, e, p); } 
+        catch (error) {
+            try {
+                await createUserWithEmailAndPassword(auth, e, p);
+                set(ref(db, `users/${auth.currentUser.uid}`), { email: e, name: e.split('@')[0], coins: 50, followers: 0 });
+            } catch(err) { Swal.fire('Erè', 'Firebase Error', 'error'); }
+        }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            document.getElementById('auth-section').classList.add('d-none');
+            document.getElementById('main-nav').classList.remove('d-none');
+            changeTab('feed');
+        } else {
+            document.getElementById('auth-section').classList.remove('d-none');
+            document.getElementById('main-nav').classList.add('d-none');
+        }
+    });
+
+    window.createPost = () => {
+        const txt = document.getElementById('post-text').value;
+        if(!txt) return;
+        push(ref(db, 'posts'), { uid: auth.currentUser.uid, author: auth.currentUser.email.split('@')[0], text: txt, time: Date.now() });
+        update(ref(db, `users/${auth.currentUser.uid}`), { coins: increment(5) });
+        document.getElementById('post-text').value = "";
+    };
+
+    function loadPosts() {
+        onValue(ref(db, 'posts'), (snap) => {
+            const cont = document.getElementById('display-posts'); cont.innerHTML = "";
+            snap.forEach(c => {
+                const p = c.val();
+                cont.innerHTML = `<div class="card post-card"><b>@${p.author}</b><p>${p.text}</p></div>` + cont.innerHTML;
+            });
+        });
+    }
+
+    window.searchUsers = () => {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        onValue(ref(db, 'users'), (snap) => {
+            const res = document.getElementById('search-results'); res.innerHTML = "";
+            snap.forEach(child => {
+                const u = child.val();
+                if(u.email.includes(q) && child.key !== auth.currentUser.uid) {
+                    res.innerHTML += `<div class="card p-2 mb-2 d-flex flex-row justify-content-between">
+                        <b>@${u.name}</b>
+                        <div><button onclick="followUser('${child.key}')" class="btn btn-sm btn-outline-primary">Swiv</button>
+                        <button onclick="startChat('${child.key}', '${u.name}')" class="btn btn-sm btn-primary">Tchat</button></div>
+                    </div>`;
+                }
+            });
+        });
+    };
+
+    window.followUser = (id) => {
+        update(ref(db, `users/${id}`), { followers: increment(1) });
+        Swal.fire('Siksè', 'Ou swiv li!', 'success');
+    };
+
+    window.requestWithdraw = () => {
+        const amt = parseInt(document.getElementById('wd-amount').value);
+        const myCoins = parseInt(document.getElementById('coin-val').innerText);
+        if(amt < 500 || amt > myCoins) return Swal.fire('Erè', 'Tcheke kantite coins ou genyen', 'error');
+        push(ref(db, 'withdrawals'), { uid: auth.currentUser.uid, amount: amt, method: document.getElementById('wd-method').value, info: document.getElementById('wd-info').value, status: 'Pending' });
+        update(ref(db, `users/${auth.currentUser.uid}`), { coins: increment(-amt) });
+        Swal.fire('Voye!', 'Demann lan ap trete.', 'success');
+    };
+
+    function loadProfileData() {
+        onValue(ref(db, `users/${auth.currentUser.uid}`), (snap) => {
+            const u = snap.val();
+            if(u) {
+                document.getElementById('u-name').innerText = "@" + u.name;
+                document.getElementById('u-coins-display').innerText = u.coins + " R-Coins";
+                document.getElementById('coin-val').innerText = u.coins || 0;
+            }
+        });
+    }
+
+    // TCHAT LOGIC (Ouvri tchat, voye mesaj, load mesaj)
+    let curChat = null;
+    window.startChat = (uid, name) => {
+        curChat = uid; document.getElementById('chat-with-name').innerText = "@" + name;
+        document.getElementById('chat-list').classList.add('d-none');
+        document.getElementById('chat-window').classList.remove('d-none');
+        loadMessages(uid);
+    };
+    window.showChatList = () => { document.getElementById('chat-list').classList.remove('d-none'); document.getElementById('chat-window').classList.add('d-none'); };
+    window.sendMessage = () => {
+        const txt = document.getElementById('msg-input').value;
+        const mid = [auth.currentUser.uid, curChat].sort().join("_");
+        push(ref(db, `chats/${mid}`), { sender: auth.currentUser.uid, text: txt });
+        document.getElementById('msg-input').value = "";
+    };
+    function loadMessages(tid) {
+        const mid = [auth.currentUser.uid, tid].sort().join("_");
+        onValue(ref(db, `chats/${mid}`), (snap) => {
+            const cont = document.getElementById('msg-container'); cont.innerHTML = "";
+            snap.forEach(c => {
+                const m = c.val();
+                cont.innerHTML += `<div class="msg ${m.sender === auth.currentUser.uid ? 'msg-me' : 'msg-them'}">${m.text}</div>`;
+            });
+            cont.scrollTop = cont.scrollHeight;
+        });
+    }
+
+    window.logout = () => signOut(auth);
+</script>
+</body>
+</html>
